@@ -45,8 +45,15 @@ class VoiceCog(commands.Cog):
             return
 
         await ctx.defer()
+        print(f"[join] defer 완료, 음성채널 연결 시작: {channel.name}")
 
-        voice_client = await channel.connect()
+        try:
+            voice_client = await channel.connect()
+        except Exception as e:
+            print(f"[join] channel.connect() 실패: {type(e).__name__}: {e}")
+            raise
+
+        print(f"[join] channel.connect() 완료")
         self._voice_clients[guild_id] = voice_client
         self._histories[guild_id] = deque(maxlen=20)
         self._play_queues[guild_id] = asyncio.Queue()
@@ -57,7 +64,7 @@ class VoiceCog(commands.Cog):
         )
 
         # AudioSink 등록 및 녹음 시작
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
 
         async def _on_utterance(user_id: int, wav_bytes: bytes) -> None:
             await self._on_utterance(guild_id, user_id, wav_bytes)
@@ -69,9 +76,26 @@ class VoiceCog(commands.Cog):
             # 녹음이 stop_recording()으로 종료될 때 호출 (사용 안 함)
             pass
 
-        voice_client.start_recording(sink, _recording_done)
+        print(f"[join] _connected 이벤트 대기 중...")
+        # threading.Event(_connected)가 set될 때까지 executor에서 대기
+        connected = await loop.run_in_executor(
+            None, voice_client._connected.wait, 15.0
+        )
+        print(f"[join] _connected.wait 결과: {connected}")
+        if not connected:
+            await self._disconnect(guild_id)
+            await ctx.followup.send("음성채널 연결 확립 시간 초과. 다시 시도해 주세요.", ephemeral=True)
+            return
 
-        await ctx.respond(f"`{channel.name}` 채널에 입장했습니다. 말을 걸어보세요!")
+        print(f"[join] start_recording 호출 중...")
+        try:
+            voice_client.start_recording(sink, _recording_done)
+        except Exception as e:
+            print(f"[join] start_recording 실패: {type(e).__name__}: {e}")
+            raise
+
+        print(f"[join] 완료, ctx.followup.send 호출")
+        await ctx.followup.send(f"`{channel.name}` 채널에 입장했습니다. 말을 걸어보세요!")
 
     @slash_command(name="leave", description="봇을 음성채널에서 퇴장시킵니다")
     async def leave(self, ctx: discord.ApplicationContext) -> None:
@@ -92,7 +116,7 @@ class VoiceCog(commands.Cog):
         if voice_client is None:
             return
 
-        if voice_client.is_recording():
+        if voice_client.recording:
             voice_client.stop_recording()
 
         if voice_client.is_playing():
@@ -135,6 +159,7 @@ class VoiceCog(commands.Cog):
         print(f"[응답] NIM → WAV {len(response_wav)} bytes")
 
         # 히스토리에 기록 (텍스트 표현)
+        self._histories[guild_id].append({"role": "user", "content": "[음성 입력]"})
         self._histories[guild_id].append({"role": "assistant", "content": "[음성 응답]"})
 
         # 재생 큐에 추가

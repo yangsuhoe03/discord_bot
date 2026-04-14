@@ -110,9 +110,9 @@ class AudioProcessor:
         return float(np.sqrt(np.mean(samples**2)))
 
 
-class VoiceAudioSink(discord.sinks.AudioSink):
+class VoiceAudioSink(discord.sinks.Sink):
     """
-    실시간 VAD(음성 감지) + 발화 분할 AudioSink.
+    실시간 VAD(음성 감지) + 발화 분할 Sink.
 
     py-cord VoiceClient.start_recording()에 전달하면,
     write()가 호출될 때마다 오디오를 처리하고
@@ -135,12 +135,14 @@ class VoiceAudioSink(discord.sinks.AudioSink):
         self._user_speech_active: dict[int, bool] = {}
         self._user_total_frames: dict[int, int] = {}
 
-    def write(self, data: bytes, user: discord.Member) -> None:
+    @discord.sinks.Filters.container
+    def write(self, data: bytes, user: int) -> None:
         """
         py-cord에서 20ms마다 호출.
         data: 48kHz, 16-bit, stereo PCM (little-endian)
+        user: 사용자 ID (int) — py-cord가 ssrc_map에서 추출한 정수값
         """
-        user_id = user.id
+        user_id = user
 
         # Discord PCM → 16kHz mono (NIM 포맷)
         mono = AudioProcessor.stereo_to_mono(data)

@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m venv venv)",
+      "Bash(venv/Scripts/pip install:*)",
+      "Bash(venv/bin/pip install:*)",
+      "Bash(venv/bin/python --version)",
+      "Bash(venv/bin/python -c \"import platform; print\\(platform.platform\\(\\)\\)\")",
+      "Bash(venv/bin/python -c \"import pip._internal.utils.compatibility_tags; print\\(list\\(pip._internal.utils.compatibility_tags.get_supported\\(\\)\\)[:10]\\)\")",
+      "Bash(ls /c/Python*)",
+      "Read(//c/Users/suhoe/AppData/Local/Programs/**)",
+      "Bash(ls /c/Python3*)",
+      "Bash(cmd.exe /c \"where python\")",
+      "Bash(venv/Scripts/python.exe --version)",
+      "Bash(venv/Scripts/python.exe -m pytest tests/ -v)",
+      "Bash(venv/Scripts/python.exe -c \"import discord.sinks; print\\(dir\\(discord.sinks\\)\\)\")",
+      "Bash(venv/Scripts/python.exe -c \"import inspect; import discord.sinks; print\\(inspect.getsource\\(discord.sinks.Sink\\)\\)\")",
+      "Bash(venv/Scripts/python.exe -c \"import inspect; import discord.sinks; print\\(inspect.getsource\\(discord.sinks.Filters\\)\\)\")",
+      "Bash(venv/Scripts/python.exe -c \"import inspect; import discord.sinks.core as c; print\\(inspect.getsource\\(c\\)\\)\")",
+      "Bash(ffmpeg -version)",
+      "Bash(venv/Scripts/python.exe -c \"import inspect; import discord; src = inspect.getsource\\(discord.VoiceClient\\); lines = src.split\\('\\\\n'\\); [print\\(i+1, l\\) for i, l in enumerate\\(lines\\) if abs\\(i - 220\\) < 15]\")",
+      "Bash(venv/Scripts/python.exe -c \"import inspect; import discord; src = inspect.getsource\\(discord.VoiceClient\\); lines = src.split\\('\\\\n'\\); [print\\(i+1, l\\) for i, l in enumerate\\(lines\\) if abs\\(i - 300\\) < 20]\")",
+      "Bash(venv/Scripts/python.exe -c \"import inspect; import discord; print\\(inspect.getsource\\(discord.abc.Connectable.connect\\)\\)\")",
+      "Bash(venv/Scripts/python.exe -c \"import discord; print\\(discord.opus.is_loaded\\(\\)\\); discord.opus._load_default\\(\\); print\\(discord.opus.is_loaded\\(\\)\\)\")",
+      "Bash(venv/Scripts/python.exe -c \"import inspect; import discord; src = inspect.getsource\\(discord.VoiceClient\\); lines = src.split\\('\\\\n'\\); [print\\(i+1, l\\) for i, l in enumerate\\(lines\\) if abs\\(i - 258\\) < 25]\")",
+      "Bash(venv/Scripts/python.exe -c \"import discord; print\\(discord.__version__\\)\")",
+      "Bash(venv/Scripts/python.exe -c ':*)",
+      "Bash(venv/Scripts/python.exe -c \"import discord; vc_attrs = [a for a in dir\\(discord.VoiceClient\\) if 'record' in a.lower\\(\\)]; print\\(vc_attrs\\)\")"
+    ]
+  }
+}
